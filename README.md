@@ -57,6 +57,12 @@ http://localhost:8601/.
 own origin: the Scratch bundle resolves `static/…` and `chunks/…` relative to
 the page and to its own script, so it cannot live under a sub-path.
 
+`node scripts/check-field-editor.mjs` then drives that build in headless
+Chrome, with a mouse and with touch, as a kid changes a number and runs the
+program again (`src/fieldEditor.ts`): the green flag and the stop sign close
+the field's editor as Enter does, and tapping the number again selects it,
+so 2 then 4 is 4, not 24.
+
 ## The bridge
 
 Messages the lesson page sends to the editor (`window.postMessage` to the
