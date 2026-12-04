@@ -3,12 +3,14 @@ import { ComponentProps, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 
 import { postToPage } from "./bridge";
+import { finishFieldEditingOnRun, selectFieldOnReturn } from "./fieldEditor";
 import { MenuBridge } from "./menuBridge";
 import { routeTranslations } from "./translate";
 import { useEditorBridge } from "./useEditorBridge";
 
 // Minimal shape of the parts of scratch-vm this wrapper touches.
 export type ScratchVM = {
+  greenFlag: () => void;
   loadProject: (input: ArrayBuffer | string | object) => Promise<void>;
   // Settings for an input device, such as hiding the camera's picture.
   postIOData: (device: string, data: object) => void;
@@ -49,7 +51,12 @@ const App = () => {
   const [isPlayerOnly, setIsPlayerOnly] = useState(false);
   const hasBooted = useRef(false);
 
-  const { onVmInit } = useEditorBridge({ setIsPlayerOnly });
+  const bridge = useEditorBridge({ setIsPlayerOnly });
+
+  const onVmInit = (vm: ScratchVM) => {
+    finishFieldEditingOnRun(vm);
+    bridge.onVmInit(vm);
+  };
 
   // The GUI reports every project it brings in through its own loading
   // state: the default one at boot, and a fresh one after New. Only the
@@ -81,6 +88,7 @@ const App = () => {
 };
 
 routeTranslations();
+selectFieldOnReturn();
 
 const target = document.getElementById("app")!;
 
