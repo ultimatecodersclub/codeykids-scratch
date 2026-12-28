@@ -8,7 +8,16 @@ export type AiAccess = { token: string; url: string };
 
 export type AiMessage = { content: string; role: "assistant" | "system" | "user" };
 
-export type AiRequest = { json?: boolean; maxTokens?: number; messages: AiMessage[]; temperature?: number };
+// `coding` says the editor's own Coding AI tab is asking, for the programs
+// CodeyKids gives a stronger model there. requestFrom never sets it, so a
+// kid's page can't ask as the tab.
+export type AiRequest = {
+  coding?: boolean;
+  json?: boolean;
+  maxTokens?: number;
+  messages: AiMessage[];
+  temperature?: number;
+};
 
 const AI_CHAT = `mutation aiChat($input: AiChatInput!) {
   aiChat(input: $input) {

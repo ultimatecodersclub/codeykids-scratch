@@ -96,6 +96,7 @@ export const AiHelper = ({ ai, file }: Props) => {
     setAsking(true);
     try {
       const reply = await askAi(ai, {
+        coding: true,
         messages: [{ content: SYSTEM, role: "system" }, ...history.slice(-8), { content: shown, role: "user" }],
       });
 
