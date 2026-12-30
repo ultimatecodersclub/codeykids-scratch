@@ -13,8 +13,9 @@ const SYSTEM = [
   "The student copies your code into their files themselves.",
 ].join(" ");
 
-// The open file goes with a question when the kid ticks the box, cut to this.
-const FILE_CHARS = 6000;
+// The open file goes with a question when the kid ticks the box, cut to this:
+// CodeyKids cuts a whole message at 12,000 characters (CodingAi).
+const FILE_CHARS = 11_000;
 
 type Turn = { content: string; role: "assistant" | "user" } | { error: string; role: "error" };
 
@@ -75,6 +76,7 @@ export const AiHelper = ({ ai, file }: Props) => {
   const [withFile, setWithFile] = useState(false);
   const [asking, setAsking] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
+  const isCut = !!file && file.text.length > FILE_CHARS;
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight });
@@ -86,7 +88,10 @@ export const AiHelper = ({ ai, file }: Props) => {
     if (!text || asking) return;
 
     // The open file, when asked for, goes with this question only.
-    const shown = withFile && file ? `${text}\n\nMy file ${file.name}:\n\`\`\`\n${file.text.slice(0, FILE_CHARS)}\n\`\`\`` : text;
+    const shown =
+      withFile && file
+        ? `${text}\n\n${isCut ? "The start of my file" : "My file"} ${file.name}:\n\`\`\`\n${file.text.slice(0, FILE_CHARS)}\n\`\`\``
+        : text;
     const history: AiMessage[] = turns.flatMap((turn) =>
       turn.role === "error" ? [] : [{ content: turn.content, role: turn.role }],
     );
@@ -165,6 +170,7 @@ export const AiHelper = ({ ai, file }: Props) => {
             <label title="Send the file that's open in the editor with this question">
               <input checked={withFile} onChange={(e) => setWithFile(e.target.checked)} type="checkbox" />
               Include {file.name}
+              {isCut && " (only the start fits)"}
             </label>
           )}
           {turns.length > 0 && (
